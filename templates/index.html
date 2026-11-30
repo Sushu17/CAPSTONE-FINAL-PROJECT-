@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CHAOS MedSeg</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+        <div class="brand-icon">✦</div>
+
+        <div>
+            <div class="brand-name">
+                CHAOS MedSeg
+            </div>
+
+            <div class="brand-subtitle">
+                AI MEDICAL IMAGING
+            </div>
+        </div>
+    </div>
+
+    <div class="system-status">
+        <span class="status-dot"></span>
+        AI ENGINE READY
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-badge">
+            3D MEDICAL IMAGE ANALYSIS
+        </div>
+
+        <h1>
+            3D ABDOMINAL
+            <span>MRI ANALYSIS</span>
+        </h1>
+
+        <p>
+            Intelligent multi-organ segmentation powered by
+            a 3D Swin UNETR deep learning model trained on
+            the CHAOS abdominal MRI dataset.
+        </p>
+
+    </section>
+
+
+    <!-- UPLOAD -->
+
+    <section class="upload-section">
+
+        <div class="section-heading">
+
+            <div>
+                <div class="section-label">
+                    STEP 01
+                </div>
+
+                <h2>
+                    Upload T2-SPIR MRI
+                </h2>
+
+                <p>
+                    Select a 3D T2-SPIR MRI volume in
+                    <strong>.npy</strong>,
+                    <strong>.nii</strong> or
+                    <strong>.nii.gz</strong> format.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div id="uploadBox"
+             class="upload-box">
+
+            <div class="upload-icon">
+                ↑
+            </div>
+
+            <h3>
+                Drop MRI volume here
+            </h3>
+
+            <p>
+                or select a file from your computer
+            </p>
+
+            <button type="button"
+                    id="browseButton"
+                    class="browse-button">
+
+                Browse MRI
+
+            </button>
+
+            <input
+                type="file"
+                id="fileInput"
+                accept=".npy,.nii,.gz,.nii.gz"
+                hidden
+            >
+
+            <div class="supported">
+                Supported: T2-SPIR MRI · .npy · .nii · .nii.gz
+            </div>
+
+        </div>
+
+
+        <!-- SELECTED FILE -->
+
+        <div id="selectedFile"
+             class="selected-file"
+             hidden>
+
+            <div class="file-info">
+
+                <div class="file-icon">
+                    MRI
+                </div>
+
+                <div>
+
+                    <div id="fileName"
+                         class="file-name">
+                    </div>
+
+                    <div id="fileSize"
+                         class="file-size">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <button type="button"
+                    id="removeFile"
+                    class="remove-button">
+
+                Remove
+
+            </button>
+
+        </div>
+
+
+        <button type="button"
+                id="runButton"
+                class="run-button"
+                disabled>
+
+            <span>
+                Run 3D Segmentation
+            </span>
+
+            <span>
+                →
+            </span>
+
+        </button>
+
+
+        <div id="processingStatus"
+             class="processing-status"
+             hidden>
+
+            <div class="loader"></div>
+
+            <div>
+
+                <strong>
+                    Processing MRI volume
+                </strong>
+
+                <p id="statusText">
+                    Preparing...
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESULTS -->
+
+    <section id="resultsSection"
+             class="results-section"
+             hidden>
+
+        <div class="section-heading">
+
+            <div>
+
+                <div class="section-label">
+                    STEP 02
+                </div>
+
+                <h2>
+                    Segmentation Results
+                </h2>
+
+                <p>
+                    Slice-by-slice visualization of the
+                    predicted abdominal organs.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- VIEWERS -->
+
+        <div class="viewer-grid">
+
+            <div class="viewer-card">
+
+                <div class="viewer-header">
+                    <span>ORIGINAL MRI</span>
+                    <span class="viewer-tag">
+                        T2-SPIR
+                    </span>
+                </div>
+
+                <div class="image-container">
+                    <img id="originalImage"
+                         alt="Original T2-SPIR MRI">
+                </div>
+
+            </div>
+
+
+            <div class="viewer-card">
+
+                <div class="viewer-header">
+                    <span>SEGMENTATION</span>
+                    <span class="viewer-tag">
+                        AI MASK
+                    </span>
+                </div>
+
+                <div class="image-container">
+                    <img id="segmentationImage"
+                         alt="Predicted segmentation">
+                </div>
+
+            </div>
+
+
+            <div class="viewer-card">
+
+                <div class="viewer-header">
+                    <span>OVERLAY</span>
+                    <span class="viewer-tag">
+                        MRI + MASK
+                    </span>
+                </div>
+
+                <div class="image-container">
+                    <img id="overlayImage"
+                         alt="MRI segmentation overlay">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SLICE CONTROL -->
+
+        <div class="slice-control">
+
+            <div class="slice-top">
+
+                <div>
+                    <span class="section-label">
+                        SLICE NAVIGATION
+                    </span>
+
+                    <h3>
+                        Slice
+                        <span id="sliceNumber">1</span>
+                        /
+                        <span id="totalSlices">96</span>
+                    </h3>
+                </div>
+
+                <div id="slicePercentage">
+                    50%
+                </div>
+
+            </div>
+
+
+            <input
+                type="range"
+                id="sliceSlider"
+                min="0"
+                max="95"
+                value="48"
+            >
+
+        </div>
+
+
+        <!-- INFORMATION -->
+
+        <div class="info-grid">
+
+            <div class="info-card">
+
+                <div class="info-title">
+                    DETECTED ORGANS
+                </div>
+
+                <div id="organList"
+                     class="organ-list">
+
+                    <div class="organ">
+                        <span class="organ-dot liver"></span>
+                        Liver
+                    </div>
+
+                    <div class="organ">
+                        <span class="organ-dot kidney-right"></span>
+                        Right Kidney
+                    </div>
+
+                    <div class="organ">
+                        <span class="organ-dot kidney-left"></span>
+                        Left Kidney
+                    </div>
+
+                    <div class="organ">
+                        <span class="organ-dot spleen"></span>
+                        Spleen
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="info-card">
+
+                <div class="info-title">
+                    MODEL CONFIGURATION
+                </div>
+
+                <div class="detail-row">
+                    <span>Architecture</span>
+                    <strong>3D Swin UNETR</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Input</span>
+                    <strong>T2-SPIR MRI</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Input Size</span>
+                    <strong>96 × 96 × 96</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Output Classes</span>
+                    <strong>5</strong>
+                </div>
+
+            </div>
+
+
+            <div class="info-card">
+
+                <div class="info-title">
+                    PERFORMANCE
+                </div>
+
+                <div class="metric">
+                    <span>Mean Dice</span>
+                    <strong>0.3828</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Mean IoU</span>
+                    <strong>0.2735</strong>
+                </div>
+
+                <small>
+                    Validation results from the current
+                    10-epoch trained model.
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- INPUT DETAILS -->
+
+        <div class="input-details">
+
+            <div>
+                <span>INPUT FILE</span>
+                <strong id="resultFileName">—</strong>
+            </div>
+
+            <div>
+                <span>ORIGINAL DIMENSIONS</span>
+                <strong id="originalDimensions">—</strong>
+            </div>
+
+            <div>
+                <span>PROCESSED DIMENSIONS</span>
+                <strong id="processedDimensions">—</strong>
+            </div>
+
+            <div>
+                <span>INFERENCE TIME</span>
+                <strong id="inferenceTime">—</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <div>
+        CHAOS MedSeg · Research Prototype
+    </div>
+
+    <div>
+        3D Swin UNETR · PyTorch · MONAI
+    </div>
+
+</footer>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

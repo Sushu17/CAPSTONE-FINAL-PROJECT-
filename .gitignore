@@ -1,0 +1,13 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+outputs/
+*.zip
+*.pth
+*.pt
+*.nii
+*.nii.gz
+*.npy
+*.dcm
+.env
